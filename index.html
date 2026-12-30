@@ -76,7 +76,7 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .nk{font-size:14px;color:var(--tx2);border-left:2px solid var(--line);padding-left:10px}
 .giu{position:relative;overflow:hidden;isolation:isolate;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .giu::before{content:"";position:absolute;inset:0;background:#2C2458;transform:scaleX(0);transform-origin:left;z-index:-1;transition:transform .15s}
-.giu.dang::before{transform:scaleX(1);transition:transform .8s linear}
+.giu.dang::before{transform:scaleX(1);transition:transform .8s linear}.nut:disabled{opacity:.7;cursor:progress}
 .loc{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:10px;padding:2px}
 .chip{flex:none;min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:14px;color:var(--tx2)}
 .chip[aria-pressed=true]{background:var(--sel);border-color:var(--acc);color:var(--acc)}
@@ -164,7 +164,7 @@ let MAY=doc(),BO_LINK=false;
 })();
 const DIA_CHI=()=>MAY.id==='thu'&&location.hostname==='127.0.0.1'?'/exec':'https://script.google.com/macros/s/'+MAY.id+'/exec';
 /* ===== Trạng thái ===== */
-let S=null,AI=null,TAB='so',LOC='tat',MO=null,SO_CU=0,MOI=null,VUA_KHOA=false,DAU=true,BAN=0;
+let S=null,AI=null,TAB='so',LOC='tat',MO=null,SO_CU=0,MOI=null,VUA_KHOA=false,DAU=true,BAN=0,LUOT=0;
 let MAN='cho',CO_PIN=false,PIN='',PIN1=null,LOI_MAN='';
 const kia=()=>AI==='a'?'b':'a';
 const ten=k=>esc(S.ten[k]);
@@ -175,14 +175,17 @@ async function goi(v,them){
 }
 const hienS=s=>{S=s;AI=s.vai};
 async function api(v,them,im){
-  BAN++;document.body.classList.add('ban');
+  /* im = hỏi ngầm: không khoá nút bấm, và bỏ câu trả lời nếu trong lúc chờ đã có việc khác */
+  if(!im){BAN++;LUOT++;document.body.classList.add('ban')}
+  const luot=LUOT;
   try{
     const r=await goi(v,them);
+    if(im&&luot!==LUOT)return null;
     if(r.loi==='dangnhap'){delete MAY.the;ghiMay();S=AI=null;moDau();return null}
     if(!r.ok){if(!im)bao(r.loi);return null}
     hienS(r.s);return r;
   }catch(e){if(!im)bao('Không nối được, việc này CHƯA được ghi');return null}
-  finally{if(!--BAN)document.body.classList.remove('ban')}
+  finally{if(!im&&!--BAN)document.body.classList.remove('ban')}
 }
 async function moDau(){
   if($('dlg').open)$('dlg').close();
@@ -342,7 +345,7 @@ function moGhi(){
 const tim=id=>S.phieu.find(p=>p.id===+id);
 /* gửi việc: thành công thì đóng hộp, vẽ lại, báo */
 async function lam(v,them,xong){
-  if(BAN)return false;
+  if(BAN){bao('Đang gửi việc trước, chờ một chút');if(S)ve();return false}
   const r=await api(v,them);
   if(!r){if(S)ve();return false}
   if($('dlg').open)dong();
@@ -395,7 +398,7 @@ const thoi=chua=>{clearTimeout(henGiu);if(nutGiu){nutGiu.classList.remove('dang'
 document.addEventListener('pointerdown',e=>{
   const b=e.target.closest('[data-giu]');if(!b||e.button)return;
   nutGiu=b;b.classList.add('dang');
-  henGiu=setTimeout(()=>{nutGiu=null;if(navigator.vibrate)navigator.vibrate(30);GIU[b.dataset.giu](b.dataset.id)},800);
+  henGiu=setTimeout(()=>{nutGiu=null;if(navigator.vibrate)navigator.vibrate(30);if(!BAN){b.textContent='Đang gửi…';b.disabled=true}GIU[b.dataset.giu](b.dataset.id)},800);
 });
 document.addEventListener('pointerup',()=>thoi(!!nutGiu));
 document.addEventListener('pointercancel',()=>thoi());
