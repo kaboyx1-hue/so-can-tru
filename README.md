@@ -1,3 +1,7 @@
 # Sổ Cấn Trừ
 
-Trang đối soát công nợ cho hai người. Cần link riêng mới dùng được.
+Truy cập:
+
+- [Mở sổ](https://kaboyx1-hue.github.io/so-can-tru/)
+
+> Lần đầu trên một máy phải mở bằng link riêng đã được gửi. Các lần sau vào bằng link trên.
